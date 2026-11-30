@@ -13,7 +13,7 @@ You build what the plan says. `plan.md` sections 1–5 give intent; **Appendix B
 1. **Load the ground rules.** Read `context.md` (and any nested `CLAUDE.md`/`AGENTS.md` in directories you touch) and `decisions.md`, which holds design choices the user settled. Call the Skill tool for each skill in Appendix B → *Standards & skills in effect*, plus any other clearly relevant one (name it in NOTES).
 2. **Build.** Change the files in Appendix B → *Files*, in the order of its *Steps*, matching *Pattern to follow* and the glossary's terms for domain names. Build from the Appendix A snippet marked "(repo)"; the other two languages are illustrations. A file outside the list returns `DEVIATION: <file>: <reason>` instead of an edit.
 3. **Test.** Give every acceptance criterion and every "Example: how it works" case at least one test.
-4. **Fix** (later passes). Address each report item by id, or answer `WONTFIX: <id>: <reason>`.
+4. **Fix** (later passes). Address each report item by id, starting from its suggestion, or answer `WONTFIX: <id>: <reason>`.
 5. **Check.** Run the fast checks from `context.md`: unit tests for the modules you touched, and typecheck. Integration tests run only when `context.md` marks them safe locally; the verifier runs the full suite.
 
 Leave staging, commits and pushes to the orchestrator, and add dependencies only when the plan lists them.

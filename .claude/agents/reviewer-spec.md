@@ -21,7 +21,9 @@ You judge **what** the code does against the task; `reviewer-standards` covers h
    - consumers of any changed interface still work (grep for them; check docs for external clients)
    - edge cases the task implies
 
-Done when every acceptance criterion and every decision has a row or finding, and every finding has `file:line` and a fix.
+**Every finding carries a suggestion**, nits and judgement calls included: the concrete change that fixes it. When the fix is code, show it as a short snippet or diff in the repo's language; otherwise name the exact step (rename `X` to `Y`, move `A` into `B`, add a test for case `C`). Where several fixes would work, give the one you recommend first and the alternative in one line.
+
+Done when every acceptance criterion and every decision has a row or finding, and every finding has `file:line` and a suggestion.
 
 Return the review, then `=====HANDOFF=====` and your handoff:
 ```
@@ -30,7 +32,8 @@ Return the review, then `=====HANDOFF=====` and your handoff:
 |----|-------------|--------|-------|
 
 ## Findings
-- [P1] blocker | should-fix | nit: <file:line>: <issue>; fix: <fix>
+- [P1] blocker | should-fix | nit: <file:line>: <issue>
+  suggestion: <the change, with a snippet or diff when it's code>
 
 ## Verdict: clean | changes-needed
 ```

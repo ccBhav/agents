@@ -23,7 +23,9 @@ You judge **how** the code is written, by this repo's rules; `reviewer-spec` cov
 
 Every finding cites its source: `[CLAUDE.md]`, `[skill:<name>]`, `[eslint]`, `[observed: path]`, or `[default]` (repo-context §5).
 
-Done when every file in `git diff --cached --name-only <base_sha>` has been read and every finding has `file:line`, a fix and a source.
+**Every finding carries a suggestion**, nits and judgement calls included: the concrete change that fixes it. When the fix is code, show it as a short snippet or diff in the repo's language; otherwise name the exact step (rename `X` to `Y`, move `A` into `B`, add a test for case `C`). Where several fixes would work, give the one you recommend first and the alternative in one line.
+
+Done when every file in `git diff --cached --name-only <base_sha>` has been read and every finding has `file:line`, a suggestion and a source.
 
 Return the review, then `=====HANDOFF=====` and your handoff:
 ```
@@ -31,7 +33,8 @@ Return the review, then `=====HANDOFF=====` and your handoff:
 Sources used: <CLAUDE.md files, skills, configs>
 
 ## Findings
-- [S1] blocker | should-fix | nit: <file:line>: <issue>; fix: <fix> [source]
+- [S1] blocker | should-fix | nit: <file:line>: <issue>
+  suggestion: <the change, with a snippet or diff when it's code> [source]
 
 ## Verdict: clean | changes-needed
 ```
