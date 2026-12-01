@@ -62,7 +62,7 @@ Done when the branch exists, `state.json` holds `base_sha` and `size`, and `task
 1. **Prep.** Dispatch `planner` in mode `prep` (with the size). It returns `context.md`, `=====FRONTIER=====`, `frontier.md`, then its handoff. Save all three.
 2. **Grill.** Unless `--no-grill`, `--auto`, or a `lite` task whose `frontier.md` has no open decisions: read `references/grilling.md` and run the interview. With `--auto`, write each recommended answer from `frontier.md` into `decisions.md` marked `assumed (auto)`.
 3. **Write.** Dispatch `planner` in mode `write` with the size, `grill_docs` from `state.json`, and any revision notes. Save `plan.md` and its handoff.
-4. **Gate** (skipped with `--auto`). Show the user, for `full`: *1. Introduction*, *2. Goals and non-goals*, *7. Risks and mitigations*, Appendix B's *Files* and *Standards & skills in effect*, and the path to `plan.md`; for `lite`: the whole plan. Ask with AskUserQuestion: **Approve** / **Revise** (notes) / **Abort**. Revise sends the notes to planner `write`; a note that reopens a decision gets a grilling round first. "Make it full/lite" re-plans at that size. After 3 revisions, ask how to proceed.
+4. **Gate** (skipped with `--auto`). Show the user, for `full`: *In short*, *4. Recommendation* (with its diagram), *5. Risks*, *6. The ask*, Appendix B's *Files* and *Standards & skills in effect*, and the path to `plan.md`; for `lite`: the whole plan. Ask with AskUserQuestion: **Approve** / **Revise** (notes) / **Abort**. Revise sends the notes to planner `write`; a note that reopens a decision gets a grilling round first. "Make it full/lite" re-plans at that size. After 3 revisions, ask how to proceed.
 
 Done when the user approves `plan.md`, or `--auto` saved it.
 

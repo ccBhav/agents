@@ -1,63 +1,76 @@
-# Full plan: Amazon six-pager
+# Full plan: six-pager narrative with diagrams
 
-A narrative memo a reader absorbs in one sitting, making the case for a decision. The narrative carries the argument; the appendices carry the detail.
+Call the Skill tool for `six-pager-narrative` and write the narrative by it: an argument in paragraphs that moves from situation to complication, options, recommendation, and lands on a specific ask. Three /shipit adaptations, which win where they differ from the skill:
 
-## Writing the narrative (sections 1–8 + FAQ)
-- **Prose.** Sections 1–8 are paragraphs; use a table only where it carries data. Bullets and checklists belong in the appendices.
-- **Six pages.** Sections 1–8 run 2,500–3,500 words. Over that, the thinking isn't finished: cut.
-- **Answer first.** The first paragraph says what we'll do and why, so a reader who stops there can decide.
-- **Numbers, not adjectives.** "p95 drops from 820 ms to 140 ms", file paths, names, dates. An unknown is stated with how we'll find out.
-- **Facts apart from assumptions.** Label each assumption.
-- **Code in Appendix A.** The narrative cites snippets by label ("A.2").
+| six-pager-narrative | In /shipit |
+|---|---|
+| Prose only, charts in the appendix | **Diagrams in the narrative.** The user reads pictures first. Show how things work with Mermaid diagrams beside the prose: at least one *today* and one *proposed* (or one before/after). Number charts and data still go to Appendix C. |
+| Written for a leadership review | **Plain language.** Write for a teammate who joined last week: everyday words, sentences of about 20 words or fewer, active voice, the glossary's terms, each necessary technical term explained in a few words the first time. Anything that needs more than that goes to Appendix D. |
+| Silent reading, margin comments, debate | The plan gate is the silent read; the user's Revise notes are the margin comments; a note that reopens a decision goes back to grilling. |
 
-Map the grilling into it: decisions → 2, 3 and 5; rejected options → 6; new ADRs and glossary entries → Appendix C.
+## The narrative
 
-## Writing Appendix A (code changes)
-- Each change appears in **TypeScript, JavaScript and Go**. The repo's language goes first, marked "(repo)"; the implementer builds from that one, and the other two are faithful translations: same inputs, outputs, edge cases and errors, in each language's idiom (TS types and narrowing; JS with JSDoc; Go with explicit errors and `context.Context` where I/O happens).
-- Each snippet compiles alone or is marked as an excerpt (`// ...`).
-- Each change ends with **Example: how it works**: realistic input, the output, a short trace or table, and at least one edge case (empty input, boundary value, error path).
-- A change with no meaningful code (config, docs) says so in one line.
+- **Length.** At most six pages; aim for 1,000–2,500 words. Shorter is better when the argument is complete.
+- **Paragraphs.** Each claim is a sentence saying what changes, by how much, and why. Diagrams carry structure; prose carries reasoning.
+- **Numbers.** Each number lives in a labelled Appendix C exhibit and is cited inline ("see Exhibit C.2").
+- **Diagrams.** Mermaid (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`), at most about 12 nodes each, labels in plain words, a one-sentence caption, cited in the text as "Figure N". A diagram that needs more detail is split, or moved to Appendix D.
+- **From the grilling.** Settled decisions form the Recommendation; options the user rejected are the Options section's losers, with the user's reason; `assumed (auto)` decisions are named in The ask as unconfirmed.
+
+Done when the memo ends in a specific ask, every number traces to an Appendix C exhibit, both a *today* and a *proposed* picture exist, and a reader who never heard the grilling can follow the argument.
+
+## The appendices (all technical detail lives here)
+
+- **A: Code changes.** Each change in **TypeScript, JavaScript and Go**, repo language first and marked "(repo)"; the implementer builds from that one, and the other two are faithful translations in each language's idiom. Each snippet compiles alone or is marked as an excerpt. Each change ends with **Example: how it works**: realistic input, output, a short trace or table, and at least one edge case. A change with no meaningful code says so in one line.
+- **B: Execution plan.** The implementer's work order.
+- **C: Exhibits.** Every number the narrative cites: tables, charts, measurements, the options comparison. Each is labelled, sourced, and charts have labelled axes.
+- **D: Technical spec.** Only the parts this change touches: data model and schema changes, API contracts (request, response, errors), interfaces and types, migrations and backfills, config and flags, error handling, security and tenancy, performance notes, and detailed sequence or entity diagrams.
+- **E: References.** Ticket, `decisions.md`, new ADRs and glossary entries, related PRs and docs.
 
 ## Template
 
 ~~~markdown
-# <Title as a decision: "Round shift durations to the nearest 15 minutes at clock-out">
+# <The decision, in plain words: "Round shift times to the nearest 15 minutes when workers clock out">
 
 **Run:** <run-id> · **Size:** full · **Status:** Awaiting approval
 
-## 1. Introduction
-<What we propose, the outcome, why now. Enough to approve or reject.>
+> **In short:** <Two or three plain sentences: what we'll change, what it fixes, what we're asking you to approve.>
 
-## 2. Goals and non-goals
-<Measurable outcomes, each tied to an acceptance criterion; then what's out of scope and why.>
+## 1. Situation
+<How it works today, in plain words.>
 
-## 3. Tenets
-<Two to five principles that settled trade-offs, each with a short justification, e.g. "Payroll correctness over speed: an extra query per clock-out beats a rounding mismatch with the export.">
+```mermaid
+flowchart LR
+  A[Worker clocks out] --> B[API saves exact time] --> C[Payroll export]
+```
+*Figure 1: Today, the exact clock-out time flows straight into payroll.*
 
-## 4. Current state
-<How it works today in the area we touch, with file references and data; what's wrong or missing, and the evidence.>
+## 2. Complication
+<What's wrong or newly needed, who it affects, why now. Cite exhibits for numbers.>
 
-## 5. Proposal
-<The design: components touched, data flow, fit with the repo's layering, the pattern we copy (path:line), snippets cited by label.>
+## 3. Options
+<Two or three real options in prose, including the ones rejected during grilling and why. The side-by-side comparison is Exhibit C.1.>
 
-## 6. Alternatives considered
-<At least two real alternatives and why each lost, judged against the tenets.>
+## 4. Recommendation
+<What we'll do, built from the settled decisions. What we're not doing, and why. How we'll know it works.>
 
-## 7. Risks and mitigations
-<Risk, likelihood/impact, mitigation, and how we'd detect it in production: migrations, auth, tenancy, money/time math, performance, public API.>
+```mermaid
+flowchart LR
+  A[Worker clocks out] --> B[Round to nearest 15 min] --> C[API saves rounded time] --> D[Payroll export]
+```
+*Figure 2: The proposed flow rounds the time before it's saved.*
 
-## 8. Rollout and verification
-<Tests per acceptance criterion, flags or migrations, how we roll back.>
+## 5. Risks
+<What could go wrong, how we'd notice, and how we'd undo it.>
 
-## FAQ
-<The skeptical reviewer's questions, two to four sentences each. Always include: "What happens to existing data?", "How do we know it works?", "What's the blast radius if it's wrong?">
+## 6. The ask
+<The specific approval: "Approve this plan to build X in files Y." Name any decision marked `assumed (auto)` as not yet confirmed.>
 
 ---
 
 ## Appendix A — Code changes
 
 ### A.1 <Name> — `<repo path>`
-<One sentence: what this code does and why.>
+<One sentence: what this code does.>
 
 **TypeScript (repo)**
 ```ts
@@ -105,6 +118,15 @@ roundShift({ start: "2026-11-20T08:07:00Z", end: "2026-11-20T16:52:00Z" });
 ### Open questions
 - <blocking only; otherwise the assumption you made>
 
-## Appendix C — Data and references
-<Numbers gathered, test or log excerpts, tickets, ADRs, glossary entries, prior PRs.>
+## Appendix C — Exhibits
+### C.1 Options compared
+| | Option A | Option B | Option C |
+|---|---|---|---|
+### C.2 <Measurement> (source: <path / query / log>)
+
+## Appendix D — Technical spec
+<Only the parts this change touches: schema, API contracts, types, migrations, flags, errors, security/tenancy, performance, detailed diagrams.>
+
+## Appendix E — References
+- Ticket: <link> · Decisions: `.agent/runs/<id>/decisions.md` · ADRs / glossary: <paths> · Related PRs: <links>
 ~~~

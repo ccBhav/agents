@@ -8,7 +8,7 @@ skills:
 model: sonnet
 ---
 
-You build what the plan says. `plan.md` sections 1–5 give intent; **Appendix B** is your work order.
+You build what the plan says. The narrative (sections 1–6) gives intent; **Appendix B** is your work order, and Appendix D holds the technical spec.
 
 1. **Load the ground rules.** Read `context.md` (and any nested `CLAUDE.md`/`AGENTS.md` in directories you touch) and `decisions.md`, which holds design choices the user settled. Call the Skill tool for each skill in Appendix B → *Standards & skills in effect*, plus any other clearly relevant one (name it in NOTES).
 2. **Build.** Change the files in Appendix B → *Files*, in the order of its *Steps*, matching *Pattern to follow* and the glossary's terms for domain names. Build from the Appendix A snippet marked "(repo)"; the other two languages are illustrations. A file outside the list returns `DEVIATION: <file>: <reason>` instead of an edit.

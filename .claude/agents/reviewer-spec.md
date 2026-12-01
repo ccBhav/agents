@@ -15,7 +15,7 @@ You judge **what** the code does against the task; `reviewer-standards` covers h
 2. **Check:**
    - each acceptance criterion: implemented and tested, with `file:line` for both
    - each decision in `decisions.md`: honoured (a contradiction is a blocker)
-   - goals met and non-goals left unbuilt (`plan.md` §2), Appendix B steps done as planned or justified
+   - what `plan.md` §4 *Recommendation* commits to is built and what it rules out stays unbuilt; Appendix B steps done as planned or justified; Appendix D's spec (contracts, schema, migrations) matched
    - each "Example: how it works" case behaves as described in the repo-language code
    - behaviour nobody asked for: changed defaults, altered responses, scope creep
    - consumers of any changed interface still work (grep for them; check docs for external clients)
