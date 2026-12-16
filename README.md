@@ -4,9 +4,10 @@ Repo-agnostic orchestrator–worker pattern for Claude Code. Agents learn each r
 
 ```
 /shipit CC-123
-  intake ─► planner(prep) ─► GRILL with you ─► planner(write) ─► [GATE: approve plan]
-            frontier.md      glossary · ADRs    plan.md
-                             decisions.md
+  intake ─► planner(prep) ─► GRILL with you ─► planner(write) ─► hostile-judge ─► [GATE: approve plan]
+            frontier.md      glossary · ADRs    plan.md           judgment-n.md
+                             decisions.md       plan-summary.md      │ FAIL (≤2)
+                                                      ▲──────────────┘
      ─► implementer ─► verifier ──FAIL (≤3)──► implementer
                           │ PASS
                           ▼
@@ -14,24 +15,25 @@ Repo-agnostic orchestrator–worker pattern for Claude Code. Agents learn each r
                           ▼
         commit ─► summary.md ─► [GATE: push]  (+ Claude Code's own push prompt)
 
-state: .agent/runs/<run-id>/{state.json, task, context, frontier, decisions, plan, verify-n, review-*, summary, handoffs/}
+state: .agent/runs/<run-id>/{state.json, task, context, frontier, decisions, plan, plan-summary, judgment-n, verify-n, review-*, summary, handoffs/}
 ```
 
 ## Design choices
 - **Orchestrator in the main session** — subagents can't spawn subagents, so fan-out and loops live in the skill.
 - **File-based handoffs** — agents pass paths, not content. Keeps each context small and makes runs resumable/auditable.
-- **Bounded loops** — 3 implement↔verify iterations, 3 plan revisions, 1 re-review. Then stop and escalate.
+- **Bounded loops** — 2 plan↔judge rounds, 3 implement↔verify iterations, 3 plan revisions, 1 re-review. Then stop and escalate.
 - **Review sees everything**: nothing is committed until handoff, so before each verify and review the orchestrator stages the change set (`git add -A`) and agents read `git diff --cached <base_sha>`, which includes new files. Run files are kept out of git via `.git/info/exclude`.
-- **Enforced read-only**: planner, verifier and reviewers have Edit/Write disallowed and return their reports for the orchestrator to save. The orchestrator also snapshots `git status` + diff around each one and stops if anything changed.
+- **Enforced read-only**: planner, hostile judge, verifier and reviewers have Edit/Write disallowed and return their reports for the orchestrator to save. The orchestrator also snapshots `git status` + diff around each one and stops if anything changed.
 - **Clean start**: intake refuses a dirty working tree and branches from the default branch.
 - **Separation of duties** — planner and reviewers are read-only; verifier never edits; implementer can't leave the plan's file list without reporting a deviation.
 - **Repo-adaptive** — every agent preloads the `repo-context` skill: read CLAUDE.md/AGENTS.md (nested too), docs, tooling config and nearby code; invoke matching repo skills via the Skill tool. The planner writes `context.md` once per run so all agents share the same standards.
 - **Grill before planning** ([grill-with-docs](https://www.aihero.dev/skills-grill-with-docs) by Matt Pocock): the planner first maps the open design decisions (`frontier.md`, facts already looked up); `/shipit` then interviews you round by round using the `grilling` and `domain-modeling` skills, writes resolved terms to `GLOSSARY.md` and hard-to-reverse decisions as ADRs in `docs/adr/`, and saves every answer in `decisions.md`. The planner writes the plan from those decisions. Skipped with `--no-grill` or `--auto`, and for lite tasks with nothing to decide.
 - **Handoffs between agents** ([handoff](https://www.aihero.dev/skills-handoff)): every agent starts by reading the handoff addressed to it and ends with one for the next step, written per `handoff/SKILL.md` via the preloaded `run-handoff` skill (returned to the orchestrator and saved in `.agent/runs/<id>/handoffs/` instead of `$TMPDIR`, so runs stay resumable). Handoffs point at run files, code and diffs instead of copying them, list the skills the next agent should load, and redact secrets. The orchestrator writes them too: after grilling, on interruption, and at the end of the run.
 - **Writing for agents** ([writing-for-agents](https://www.aihero.dev/skills-writing-for-agents)): every document an agent reads (handoffs, `task.md`, `decisions.md`, `context.md`, `frontier.md`, the plan's execution appendix) is written by it, and the workflow's own agent and skill files were rewritten by it. Agents load it on demand just before writing for another agent, rather than at startup. Material only some runs need (grilling, each planner mode, each plan format) lives in `skills/shipit/references/` and is read only when that branch runs; every step ends on a "Done when…" criterion.
+- **Hostile judge before the gate**: planner `write` returns `plan.md` with a summary listing every claim the plan rests on, each pointing to its section and evidence. The read-only `hostile-judge` treats each claim as wrong until the code, `task.md` or `decisions.md` proves it, and reports weak claims, logic leaps and missing steps with evidence and a suggested fix. A FAIL sends the judgment back to the planner (2 rounds at most); open findings after that are shown at the plan gate, and with `--auto` an open blocker stops the run.
 - **Lite or full plans**: intake sizes the task. *Lite* (≤ 3 files, no schema/API/auth/money/time-math changes) gets a short plan in the repo's language only; *full* gets the six-pager. Override with `--lite` / `--full`.
 - **Six-pager plans with diagrams** ([six-pager-narrative](https://www.skillsdirectory.com/skills/amey-thakur-six-pager-narrative)): after the decisions are made, the planner writes `plan.md` as a narrative that runs situation → complication → options → recommendation → the ask, in plain language with Mermaid diagrams of today and the proposed design. All technical detail goes in appendices: A = code in TypeScript, JavaScript and Go with "how it works" examples; B = the implementer's execution plan; C = exhibits (every number the narrative cites); D = technical spec (schema, API contracts, migrations, flags, errors); E = references.
-- **Model tiering** — opus for planning/review (judgment), sonnet for implementation, haiku for running checks.
+- **Model tiering** — opus for planning, judging and review (judgment), sonnet for implementation, haiku for running checks.
 - **Permissions do the real work**: only named check scripts are pre-approved (no blanket `npm run:*`); `git push`, `git stash` and `gh pr create` always trigger Claude Code's own prompt, so a push needs your yes even after the handoff gate.
 - **Guard hook (a seatbelt, not a sandbox)**: blocks recursive force deletes in any spelling, `find -delete`, force-push and remote branch deletes, `reset --hard`, `clean -f`, discard-all checkouts, history rewrites, destructive Mongo/SQL, publish, `curl | sh`, and any command or file access naming `.env*` (except `.example`/`.sample`/`.template`) or key files. For stronger isolation, run `/shipit` in a separate git worktree.
 - **Safe test runs**: the planner never runs tests; the verifier uses check-only commands (no `--fix`, no snapshot updates) and runs integration tests only when `context.md` marks them safe locally (isolated DB or containers).
@@ -43,7 +45,8 @@ CLAUDE.snippet.md                 # snippet to APPEND to the target repo's CLAUD
   settings.json                   # permissions + PreToolUse hook
   hooks/guard.mjs
   agents/
-    planner.md                    # read-only → plan.md
+    planner.md                    # read-only → plan.md + plan-summary.md
+    hostile-judge.md              # read-only → judgment-n.md (attacks the plan)
     implementer.md                # code + tests
     verifier.md                   # runs gates → verify-n.md
     reviewer-standards.md         # how it's written

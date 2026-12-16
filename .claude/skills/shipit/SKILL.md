@@ -21,7 +21,8 @@ Call the Skill tool for `run-handoff` now, and for `writing-for-agents` before y
 | `task.md` | `templates/task.md` at intake |
 | `context.md`, `frontier.md` | planner `prep` |
 | `decisions.md` | the grilling session |
-| `plan.md` | planner `write` |
+| `plan.md`, `plan-summary.md` | planner `write` |
+| `judgment-<n>.md` | hostile judge |
 | `verify-<n>.md`, `review-standards.md`, `review-spec.md` | verifier, reviewers |
 | `handoffs/NN-<from>-to-<to>.md` | every agent's handoff, and yours |
 | `summary.md` | `templates/summary.md` at the end |
@@ -36,7 +37,8 @@ Every dispatch passes: the run dir; the handoff(s) addressed to that agent; a on
 |---|---|
 | planner `prep` | you (grilling) |
 | grilling | planner `write` |
-| planner `write` | implementer |
+| planner `write` | hostile judge (the summary), and the implementer once the plan is approved |
+| hostile judge | planner `write` on FAIL; the implementer on PASS |
 | implementer | verifier |
 | verifier | implementer on FAIL, both reviewers on PASS |
 | reviewers | implementer (fix pass, both handoffs), or you when clean |
@@ -44,7 +46,7 @@ Every dispatch passes: the run dir; the handoff(s) addressed to that agent; a on
 
 **Change set.** Nothing is committed until phase 6 and new files start untracked, so before every verify and every review run `git add -A` and pass `base_sha`. Agents read the change set with `git diff --cached <base_sha>`.
 
-**Read-only check.** Around the planner, verifier and reviewers: record `git status --porcelain=v1 -uall` and `git diff HEAD | sha256sum` before dispatch and compare after. A difference means the agent changed the repo: stop, show the user `git status` and the diff, and ask whether to keep or discard it. Output in gitignored paths doesn't count.
+**Read-only check.** Around the planner, hostile judge, verifier and reviewers: record `git status --porcelain=v1 -uall` and `git diff HEAD | sha256sum` before dispatch and compare after. A difference means the agent changed the repo: stop, show the user `git status` and the diff, and ask whether to keep or discard it. Output in gitignored paths doesn't count.
 
 ## Phases
 
@@ -61,13 +63,16 @@ Done when the branch exists, `state.json` holds `base_sha` and `size`, and `task
 ### 1. Plan
 1. **Prep.** Dispatch `planner` in mode `prep` (with the size). It returns `context.md`, `=====FRONTIER=====`, `frontier.md`, then its handoff. Save all three.
 2. **Grill.** Unless `--no-grill`, `--auto`, or a `lite` task whose `frontier.md` has no open decisions: read `references/grilling.md` and run the interview. With `--auto`, write each recommended answer from `frontier.md` into `decisions.md` marked `assumed (auto)`.
-3. **Write.** Dispatch `planner` in mode `write` with the size, `grill_docs` from `state.json`, and any revision notes. Save `plan.md` and its handoff.
-4. **Gate** (skipped with `--auto`). Show the user, for `full`: *In short*, *4. Recommendation* (with its diagram), *5. Risks*, *6. The ask*, Appendix B's *Files* and *Standards & skills in effect*, and the path to `plan.md`; for `lite`: the whole plan. Ask with AskUserQuestion: **Approve** / **Revise** (notes) / **Abort**. Revise sends the notes to planner `write`; a note that reopens a decision gets a grilling round first. "Make it full/lite" re-plans at that size. After 3 revisions, ask how to proceed.
+3. **Write.** Dispatch `planner` in mode `write` with the size, `grill_docs` from `state.json`, and any revision notes. It returns `plan.md`, `=====SUMMARY=====`, `plan-summary.md`, then its handoff. Save all three.
+4. **Judge.** Dispatch `hostile-judge` with the run dir, iteration `n` (`state.json.judge_rounds` + 1) and `plan-summary.md`. Save `judgment-<n>.md` and its handoff.
+   - **FAIL**: dispatch planner `write` again with `judgment-<n>.md` and the judge's handoff as revision notes, then judge again. A finding that reopens a decision in `decisions.md` gets a grilling round first.
+   - After `max_judge_rounds` FAILs, stop looping: carry the open `blocker` and `should-fix` findings to the gate. With `--auto`, an open `blocker` ends the run: write `summary.md` with status `blocked` and tell the user.
+5. **Gate** (skipped with `--auto`). Show the user the judge's verdict and any open findings, then, for `full`: *In short*, *4. Recommendation* (with its diagram), *5. Risks*, *6. The ask*, Appendix B's *Files* and *Standards & skills in effect*, and the path to `plan.md`; for `lite`: the whole plan. Ask with AskUserQuestion: **Approve** / **Revise** (notes) / **Abort**. Revise sends the notes to planner `write`, then the revised plan goes back through step 4; a note that reopens a decision gets a grilling round first. "Make it full/lite" re-plans at that size. After 3 revisions, ask how to proceed.
 
-Done when the user approves `plan.md`, or `--auto` saved it.
+Done when the hostile judge has passed `plan.md` or its rounds ran out, and the user approved it (or `--auto` saved it).
 
 ### 2. Implement
-Dispatch `implementer` with its handoff(s) and, on later passes, the latest `verify-<n>.md` and review files. A `DEVIATION` return goes to the user before anything else runs.
+Dispatch `implementer` with its handoff(s) (the planner's, and the judge's PASS handoff) and, on later passes, the latest `verify-<n>.md` and review files. A `DEVIATION` return goes to the user before anything else runs.
 
 ### 3. Verify
 Stage the change set, then dispatch `verifier` with `base_sha` and iteration `n`. Save `verify-<n>.md`. FAIL returns to phase 2. The 4th FAIL ends the run: write `summary.md` with status `blocked` and tell the user.
