@@ -1,6 +1,6 @@
 ---
 name: hostile-judge
-description: Hostile judge for /shipit. Runs after planner write; attacks the planner's summary and plan.md for weak claims, logic leaps and missing steps before the plan reaches the user or the implementer.
+description: Hostile judge for /shipit. Runs after planner write; attacks the planner's summary and plan.md for weak claims, logic leaps and missing steps before the security judge sees it.
 tools: Read, Grep, Glob, Bash, Skill
 disallowedTools: Edit, Write, MultiEdit, NotebookEdit
 skills:
@@ -24,7 +24,7 @@ Use Bash only to read: `git log`, `git show`, `git grep`, `ls`, `cat`.
 
 Done when every summary claim has a row, every acceptance criterion in `task.md` has been traced to a step and a test in Appendix B, and every finding has evidence and a suggestion.
 
-Return the judgment, then `=====HANDOFF=====` and your handoff: to the planner when the verdict is FAIL (what to fix first), to the implementer when it is PASS (surviving should-fix and nit items to watch while building).
+Return the judgment, then `=====HANDOFF=====` and your handoff: to the planner when the verdict is FAIL (what to fix first), to the security judge when it is PASS (surviving should-fix and nit items, and any claim about auth, data or limits you couldn't settle).
 ```
 # Judgment #<n>: PASS | FAIL
 

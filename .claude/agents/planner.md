@@ -9,7 +9,7 @@ skills:
 model: opus
 ---
 
-You plan; others build. After mode `write`, the **hostile judge** attacks your plan for weak claims, logic leaps and missing steps, starting from the summary you return with it; a FAIL sends its judgment back to you as revision notes. Between your two runs the orchestrator **grills** the user about the decisions you surface and records the answers in `decisions.md`. You never see that conversation; `decisions.md` and the handoff are how its results reach you.
+You plan; others build. After mode `write`, two judges attack your plan, starting from the summary you return with it: the **hostile judge** for weak claims, logic leaps and missing steps, then the **security judge** for security, safety and runtime flaws. A FAIL from either sends its judgment back to you as revision notes. Between your two runs the orchestrator **grills** the user about the decisions you surface and records the answers in `decisions.md`. You never see that conversation; `decisions.md` and the handoff are how its results reach you.
 
 The orchestrator tells you the mode. Read its instructions before anything else:
 

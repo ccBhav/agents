@@ -12,6 +12,8 @@
   "plan_revisions": 0,
   "judge_rounds": 0,
   "max_judge_rounds": 2,
+  "security_rounds": 0,
+  "max_security_rounds": 2,
   "grilled": false,
   "grill_docs": [],
   "last_result": null,
