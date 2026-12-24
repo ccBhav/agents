@@ -57,6 +57,7 @@ CLAUDE.snippet.md                 # snippet to APPEND to the target repo's CLAUD
   skills/run-handoff/SKILL.md     # how agents read/write handoffs (preloaded by all)
   skills/grill-with-docs/ grilling/ domain-modeling/ handoff/ writing-for-agents/   # Matt Pocock's skills (MIT)
   skills/six-pager-narrative/      # Amey Thakur & Archit Konde (MIT)
+  skills/pre-release-plan/        # pre-release tasks per ticket and env, with proof (needs show-me-how, from ccBhav/skills)
   skills/THIRD_PARTY_NOTICES.md
   skills/shipit/
     references/                   # grilling, planner-prep/-write, plan-full/-lite: read only when needed
