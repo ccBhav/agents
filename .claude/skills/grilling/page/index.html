@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A round of decisions to make. Each question shows a picture of what happens under each option, marks the recommended one, and takes a choice and an optional note. Also known as a decision sheet, a visual questionnaire or a design interview.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f5);--mut:light-dark(#56616b,#a3aeb8);--line:light-dark(#d3d9de,#36414b);--soft:light-dark(#f3f5f6,#1a2128);--pick:#ffd84a;--on:#101418;--bad:light-dark(#c42b1c,#ff8a7a);--ok:light-dark(#12715b,#5fd0b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+main,.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--pick);color:var(--on);padding-block:clamp(24px,4vw,48px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+section{padding-block:clamp(28px,4vw,48px);border-bottom:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-block:20px 14px}
+.opt{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg)}
+.opt svg{display:block;width:100%;height:auto;background:var(--soft)}
+.opt div{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.opt b{font-size:17px;line-height:1.3;display:flex;gap:10px;align-items:flex-start}
+.opt input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
+.opt span{font-size:15px;color:var(--mut)}.opt em{font-style:normal;font-weight:600;font-size:14px;color:var(--ink)}
+.opt:has(:checked){border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.opt:has(:checked) div{background:var(--pick)}
+.opt:has(:checked) :is(b,span,em){color:var(--on)}.opt:has(:checked) input{accent-color:var(--on)}
+.opt:has(:focus-visible),button:focus-visible,textarea:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.why{font-size:15px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:48px;resize:vertical}
+.nl{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding-block:12px}
+.bar .in{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.bar p{margin:0;flex:1 1 220px;font-size:15px}
+#hero svg{display:block;width:100%;max-width:760px;height:auto;background:var(--soft);border-radius:12px;margin-block:16px}
+#hero label{display:grid;grid-template-columns:minmax(0,11em) 1fr;gap:4px 14px;align-items:center;max-width:620px;min-height:44px;font-weight:600}
+#hero input{width:100%;accent-color:var(--ink)}
+.settled li{margin-bottom:6px}
+svg text{font:600 13px Manrope,system-ui,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mut);font-weight:400}svg .tb{fill:var(--bad)}svg .tk{fill:var(--ok)}
+svg .s{fill:none;stroke:var(--ink);stroke-width:2}svg .f{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+svg .z{fill:var(--mut);fill-opacity:.16;stroke:var(--mut);stroke-width:2}
+svg .zk{fill:var(--ok);fill-opacity:.18;stroke:var(--ok);stroke-width:2.5}
+svg .zb{fill:var(--bad);fill-opacity:.18;stroke:var(--bad);stroke-width:2.5}
+svg .d{stroke-dasharray:6 5}svg .lb{fill:none;stroke:var(--bad);stroke-width:3}svg .lk{fill:none;stroke:var(--ok);stroke-width:3}svg .dot{fill:var(--ink)}
+@media(max-width:600px){#hero label{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="in"><h1 id="t"></h1><p id="lead"></p></div></header>
+<main><section id="hero" hidden></section><div id="qs"></div><section id="old" class="settled" hidden><h2>Already settled</h2><ul></ul></section></main>
+<div class="bar"><div class="in"><p id="st" role="status">Loading your answers…</p><button id="rest">Use the recommendation for the rest</button><button id="cp" hidden>Copy my answers</button><button id="done" class="go">I'm done</button></div></div>
+<script>
+// Drawing helpers for round.js. Classes: z grey zone, zk green, zb red, d dashed, f box, s line, m muted text, tb red text, tk green text.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fig=(label,body,w=320,h=190)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const txt=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${esc(s)}</text>`;
+const zone=(x,y,r,c='z')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/><circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`;
+const box=(x,y,w,h,s='',c='f')=>(c==='f'?'':`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="f"/>`)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${c}"/>`+(s?txt(x+w/2,y+h/2+5,s):'');
+const line=(x1,y1,x2,y2,c='s')=>`<path d="M${x1} ${y1}L${x2} ${y2}" class="${c}"/>`;
+const arrow=(x1,y1,x2,y2,s='',c='s')=>{const a=Math.atan2(y2-y1,x2-x1),p=k=>`${x2-9*Math.cos(a+k)} ${y2-9*Math.sin(a+k)}`;return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(.5)}L${x2} ${y2}L${p(-.5)}" class="${c}"/>`+(s?txt((x1+x2)/2,Math.min(y1,y2)-7,s,'m'):'')};
+const yes=(x,y)=>`<path d="M${x-7} ${y}l5 6 9-12" class="lk"/>`;
+const no=(x,y)=>`<path d="M${x-6} ${y-6}l12 12m0-12l-12 12" class="lb"/>`;
+const person=(x,y)=>`<circle cx="${x}" cy="${y-11}" r="5" class="dot"/><path d="M${x-8} ${y+9}a8 11 0 0 1 16 0z" class="dot"/>`;
+</script>
+<script src="round.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),Q=ROUND.questions,A={};let db=null,timer;
+$('t').textContent=ROUND.title;$('lead').textContent=ROUND.lead;
+if(ROUND.hero){$('hero').hidden=false;$('hero').innerHTML=ROUND.hero.html;ROUND.hero.run?.($('hero'))}
+if(ROUND.settled?.length){$('old').hidden=false;$('old').querySelector('ul').innerHTML=ROUND.settled.map(s=>`<li>${esc(s)}</li>`).join('')}
+$('qs').innerHTML=Q.map((q,n)=>`<section id="${q.id}"><h2>${n+1}. ${esc(q.title)}</h2>${q.body.map(p=>`<p>${esc(p)}</p>`).join('')}
+<div class="opts" role="radiogroup" aria-label="${esc(q.title)}">${q.options.map(o=>`<label class="opt">${o.svg}<div><b><input type="radio" name="${q.id}" id="${q.id}-${o.id}" value="${o.id}">${esc(o.title)}</b>${o.id===q.recommended?'<em>Recommended</em>':''}<span>${esc(o.text)}</span></div></label>`).join('')}</div>
+<p class="why"><strong>Why I recommend it:</strong> ${esc(q.why)}</p>
+<label class="nl" for="${q.id}-note">Another answer, or a note (optional)</label><textarea id="${q.id}-note" rows="1"></textarea></section>`).join('');
+Q.forEach(q=>A[q.id]={choice:null,note:''});
+const say=s=>$('st').textContent=s,left=()=>Q.filter(q=>!A[q.id].choice&&!A[q.id].note.trim()).length;
+const count=()=>left()?`${Q.length-left()} of ${Q.length} answered.`:`All ${Q.length} answered. Press "I'm done", then tell Claude in the chat.`;
+const busy={},dirty={};
+const save=async id=>{
+  if(!db){say(count()+' Not saved here: use Copy my answers.');return}
+  dirty[id]=1;if(busy[id])return;busy[id]=1;
+  try{while(dirty[id]){dirty[id]=0;const q=Q.find(q=>q.id===id),o=q.options.find(o=>o.id===A[id].choice);
+    await db.doc('answers/'+id).set({question:q.title,choice:A[id].choice,answer:o?.title??null,note:A[id].note.trim(),at:Date.now()})}
+    say('Saved. '+count())}
+  catch(e){$('cp').hidden=false;say('Could not save. Use Copy my answers and paste them in the chat.')}
+  busy[id]=0};
+const pick=(id,c)=>{A[id].choice=c;$(`${id}-${c}`).checked=true;return save(id)};
+document.addEventListener('change',e=>{if(e.target.type==='radio')pick(e.target.name,e.target.value)});
+const wait={};
+document.addEventListener('input',e=>{const m=e.target.id?.match(/^(.+)-note$/);if(!m)return;A[m[1]].note=e.target.value;clearTimeout(wait[m[1]]);wait[m[1]]=setTimeout(()=>save(m[1]),600)});
+$('rest').onclick=()=>Q.forEach(q=>{if(!A[q.id].choice&&!A[q.id].note.trim())pick(q.id,q.recommended)});
+$('cp').onclick=async()=>{const s=Q.map((q,n)=>`${n+1}. ${q.title}: ${q.options.find(o=>o.id===A[q.id].choice)?.title??'no choice'}${A[q.id].note?` (note: ${A[q.id].note})`:''}`).join('\n');try{await navigator.clipboard.writeText(s);say('Copied. Paste it in the chat.')}catch{say(s)}};
+$('done').onclick=async()=>{const l=left();if(l){say(`${l} still unanswered.`);$(Q.find(q=>!A[q.id].choice&&!A[q.id].note.trim()).id).scrollIntoView();return}
+  if(!db){$('cp').click();return}
+  try{for(const q of Q){clearTimeout(wait[q.id]);await save(q.id)}await db.doc('rounds/'+ROUND.id).set({done:true,at:Date.now()});say('Done and saved. Tell Claude you\'re done in the chat.')}catch{$('cp').hidden=false;say('Could not save. Use Copy my answers.')}};
+const off=()=>{if(!db){$('cp').hidden=false;say('Answers can\'t be saved here. Choose, then use Copy my answers.')}};
+timer=setTimeout(off,10000);
+(async()=>{const d=await window.claude?.use?.('db');clearTimeout(timer);if(!d){off();return}
+  db=d;$('cp').hidden=true;const early=Q.filter(q=>A[q.id].choice||A[q.id].note);
+  db.collection('answers').onSnapshot(s=>{s.docs.forEach(x=>{const v=x.data(),a=A[x.id];if(!a||busy[x.id]||dirty[x.id]||early.some(q=>q.id===x.id))return;
+    const r=$(`${x.id}-${v.choice}`),n=$(x.id+'-note');if(r){r.checked=true;a.choice=v.choice}if(document.activeElement!==n){n.value=v.note??'';a.note=n.value}});say(count())},()=>{db=null;off()});
+  early.forEach(q=>save(q.id))})();
+}
+</script></body></html>

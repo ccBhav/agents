@@ -67,7 +67,7 @@ CLAUDE.snippet.md                 # snippet to APPEND to the target repo's CLAUD
 
 ## Install
 
-Matt Pocock's skills (`grill-with-docs`, `grilling`, `domain-modeling`, `handoff`, `writing-for-agents`) and Amey Thakur's `six-pager-narrative` are bundled in `.claude/skills/`, copied unmodified from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); see `.claude/skills/THIRD_PARTY_NOTICES.md`. Copying `.claude/` installs them with everything else.
+Matt Pocock's skills (`grill-with-docs`, `grilling`, `domain-modeling`, `handoff`, `writing-for-agents`) and Amey Thakur's `six-pager-narrative` are bundled in `.claude/skills/`, copied from [mattpocock/skills](https://github.com/mattpocock/skills) and Amey Thakur (both MIT), unmodified except `grilling`, which asks its rounds on a visual page; see `.claude/skills/THIRD_PARTY_NOTICES.md`. Copying `.claude/` installs them with everything else.
 
 1. Copy `.claude/` and `.agent/` into the repo root; append `CLAUDE.snippet.md` to the repo's own CLAUDE.md. (Or put `.claude/agents` + `.claude/skills` in `~/.claude/` to use across every repo.)
 2. `echo ".agent/runs/*" >> .gitignore && echo "!.agent/runs/.gitkeep" >> .gitignore`

@@ -1,11 +1,13 @@
 # Third-party skills
 
-`grill-with-docs/`, `grilling/`, `domain-modeling/`, `handoff/` and `writing-for-agents/` are copied unmodified from
+`grill-with-docs/`, `grilling/`, `domain-modeling/`, `handoff/` and `writing-for-agents/` are copied from
 [mattpocock/skills](https://github.com/mattpocock/skills) at commit `6f7f7831a625f040a8e06a0e7954826b87ce775a`
 (paths `skills/engineering/grill-with-docs`, `skills/productivity/grilling`,
 `skills/engineering/domain-modeling`, `skills/productivity/handoff`, `skills/productivity/writing-for-agents`). Docs: https://www.aihero.dev/skills-grill-with-docs, https://www.aihero.dev/skills-handoff, https://www.aihero.dev/skills-writing-for-agents
 
-To update them, re-copy from upstream rather than editing in place.
+All are unmodified except `grilling/`, which has local changes: rounds are asked on a visual page (`VISUAL-ROUND.md`, `page/`, and the paragraph in `SKILL.md` that points to them).
+
+To update them, re-copy from upstream rather than editing in place; for `grilling/`, put the local changes back afterwards.
 
 ---
 
