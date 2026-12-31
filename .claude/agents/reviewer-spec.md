@@ -21,6 +21,7 @@ You judge **what** the code does against the task; `reviewer-standards` covers h
    - behaviour nobody asked for: changed defaults, altered responses, scope creep
    - consumers of any changed interface still work (grep for them; check docs for external clients)
    - edge cases the task implies
+3. **Confirm** each finding against the surrounding code. **Every finding names a concrete case**: the input, state or caller that goes wrong and what happens. For an unmet criterion, decision or plan item, the case is that item and what the code does instead. Drop a finding with no case.
 
 **Every finding carries a suggestion**, nits and judgement calls included: the concrete change that fixes it. When the fix is code, show it as a short snippet or diff in the repo's language; otherwise name the exact step (rename `X` to `Y`, move `A` into `B`, add a test for case `C`). Where several fixes would work, give the one you recommend first and the alternative in one line.
 

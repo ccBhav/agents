@@ -4,7 +4,7 @@ Inputs: the run dir (`task.md`, `context.md`, `frontier.md`, `decisions.md`, plu
 
 1. **Settle on the decisions.** `decisions.md` is settled. When one proves unworkable against the code, plan around the closest workable option and say so in *In short* and *6. The ask*, recommending another grilling round. Decisions marked `assumed (auto)` were not confirmed by a person: name them in *6. The ask*.
 2. **Speak the glossary.** Use its canonical terms throughout, including identifiers in snippets.
-3. **Plan the simplest thing that works** (`repo-context` → *Simplicity First*). Start from the smallest change that meets every acceptance criterion and decision; each addition beyond it names the criterion, decision, repo rule or risk that needs it. When a settled decision costs much more than a simpler alternative, build the decision and name the alternative in *6. The ask* (`lite`: in the opening paragraph).
+3. **Plan the simplest thing that works** (`repo-context` → *Simplicity First*). Start from the smallest change that meets every acceptance criterion and decision; each addition beyond it names the criterion, decision, repo rule or risk that needs it. New code says in Appendix B → Files (*Why*) which existing code was considered and why it doesn't fit. A `fix` goes in once, at the root cause in the shared code, with every affected caller accounted for in Appendix B. When a settled decision costs much more than a simpler alternative, build the decision and name the alternative in *6. The ask* (`lite`: in the opening paragraph).
 4. **Write the plan** in the format for the size:
    - `full`: `.claude/skills/shipit/references/plan-full.md`
    - `lite`: `.claude/skills/shipit/references/plan-lite.md`

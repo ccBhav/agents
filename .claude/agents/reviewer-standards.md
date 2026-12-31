@@ -16,12 +16,12 @@ You judge **how** the code is written, by this repo's rules; `reviewer-spec` cov
    - structure and layering as the repo defines it
    - security: authz on new entry points, tenant/account scoping, input validation, secrets and PII kept out of logs
    - data: bounded queries, indexes, atomic multi-writes, reversible migrations
-   - simplicity (*Simplicity First* in `repo-context`): single-use abstractions, unrequested configurability, handling for failures that can't happen, code that could be much shorter; the suggestion shows the simpler version
+   - simplicity (*Simplicity First* in `repo-context`): new code that rebuilds what an earlier rung of the reuse ladder offers (cite it), single-use abstractions, unrequested configurability, handling for failures that can't happen, code that could be much shorter; the suggestion shows the simpler version
    - surgical (*Surgical Changes* in `repo-context`): each hunk traces to the plan or a report item; reformatting, renames, added types and cleanup of nearby code are findings, and the suggestion is to revert them
    - errors: surfaced, consistently shaped, correct status codes
    - tests: meaningful assertions, edge cases, real collaborators where practical
    - names: domain identifiers use `GLOSSARY.md` terms; new ADRs follow the repo's format
-3. **Confirm** each finding against the surrounding code, and leave formatting to the linter.
+3. **Confirm** each finding against the surrounding code. **Every finding names a concrete case**: the input, state or caller that goes wrong and what happens. For a broken rule, the case is the rule and the line that breaks it; for simplicity, the shorter version. Drop a finding with no case, and leave formatting to the linter.
 
 Every finding cites its source: `[CLAUDE.md]`, `[skill:<name>]`, `[eslint]`, `[observed: path]`, `[simplicity]`, `[surgical]`, or `[default]` (repo-context §5).
 

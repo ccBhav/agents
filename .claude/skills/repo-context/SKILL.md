@@ -42,6 +42,12 @@ Done when every command in the profile came from the repo and every rule has a s
 
 **The minimum code that solves the problem.** Plan, build and review to this bar:
 
+- Go down the **reuse ladder** once you understand the code involved, and stop at the first rung that fully works:
+  1. Leave it out: nothing requires it.
+  2. Reuse what this codebase already has: a helper, component, service or pattern.
+  3. Use the standard library or a platform feature.
+  4. Use a dependency that's already installed.
+  5. Write the minimum new code.
 - Every feature, option and config flag traces to an acceptance criterion, a decision in `decisions.md`, or a repo rule.
 - Code used once stays inline and concrete; an abstraction needs a second caller today, or a repo layering rule that calls for it.
 - Error handling covers failures that can actually happen.
