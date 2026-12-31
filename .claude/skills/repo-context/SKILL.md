@@ -37,3 +37,42 @@ Gaps: <what nothing defines, and the default used>
 A repo convention you'd do differently stays as it is; record it as a follow-up.
 
 Done when every command in the profile came from the repo and every rule has a source.
+
+## Simplicity First
+
+**The minimum code that solves the problem.** Plan, build and review to this bar:
+
+- Go down the **reuse ladder** once you understand the code involved, and stop at the first rung that fully works:
+  1. Leave it out: nothing requires it.
+  2. Reuse what this codebase already has: a helper, component, service or pattern.
+  3. Use the standard library or a platform feature.
+  4. Use a dependency that's already installed.
+  5. Write the minimum new code.
+- Every feature, option and config flag traces to an acceptance criterion, a decision in `decisions.md`, or a repo rule.
+- Keep code concrete: a layer (interface, wrapper, factory, base class, generic) needs a second user today, or a repo layering rule that calls for it. A function that gives complex logic a clear name earns its place with one caller.
+- Error handling covers failures that can actually happen.
+- When 50 lines would do the work of 200, write the 50.
+
+The test: would a senior engineer call this overcomplicated? If so, simplify.
+
+Required work is never the excess: tests for acceptance criteria, validation at trust boundaries, and the controls the security judge asked for all stay.
+
+## Readable Code
+
+**A reader follows it top to bottom without holding conditions in their head.** For code you write or change:
+
+- Handle the exceptional cases first and return early, so the main path stays at the outer level. Checks with different outcomes stay separate (401 for not logged in, 403 for not allowed).
+- Pull a condition or block the reader has to decode into a function named for what it means.
+- Name things for what they hold or do, in words a new teammate would know.
+- Keep one copy of logic that must change together. Lookalikes with different reasons to change stay apart.
+- Judge a function by its complexity, not its length: split tangled logic, leave long flat code (a plain `switch`, a list of steps) whole.
+- Keep the fixed text of a log or error message on one line, so searching the code for it finds it.
+- Comment why, not how: a constraint, a workaround, a surprising choice. When the how needs explaining, make the code clearer.
+
+## Surgical Changes
+
+**Every changed line traces to the task**, inside planned files too:
+
+- Edit only the lines the task needs; neighbouring code, comments, names, types and formatting stay as they are.
+- Remove the imports, variables and functions your own change orphaned. Dead code that was already there stays.
+- Report unrelated problems as follow-ups.

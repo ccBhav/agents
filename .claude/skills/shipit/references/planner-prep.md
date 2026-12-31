@@ -4,7 +4,7 @@ Inputs: the run dir (`task.md`), size, the orchestrator's note on who's next.
 
 1. **Profile the repo.** Run `repo-context` discovery for the areas this task touches and produce `context.md`. Every later agent runs the commands you record, so each must be exact and check-only. Include the domain glossary (`GLOSSARY.md`, the context's glossary via `GLOSSARY-MAP.md`, or a `CONTEXT.md` glossary) and `docs/adr/` among the sources.
 2. **Load skills.** Call the Skill tool for each repo or user skill relevant to the task.
-3. **Find the ground.** Locate the code to change, the closest existing example of a similar change, and the tests covering this area (read them).
+3. **Find the ground.** Locate the code to change, the closest existing example of a similar change, the existing helpers the change could reuse, and the tests covering this area (read them). For a `fix`, trace the bug to its **root cause** and grep every caller of the function at fault; record the cause and the callers as facts.
 4. **Build the design tree.** List every decision the task needs and which depend on which, split into:
    - **Facts**: anything the code, config, docs, git history or ticket can answer. Answer each yourself, with its source.
    - **Decisions**: choices only the user can make (behaviour, scope, trade-offs, domain names, data/migration strategy, rollout). Give each a recommended answer and why, the alternatives, and its dependencies.
