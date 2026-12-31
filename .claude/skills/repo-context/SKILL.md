@@ -65,6 +65,9 @@ Required work is never the excess: tests for acceptance criteria, validation at 
 - Pull a condition or block the reader has to decode into a function named for what it means.
 - Name things for what they hold or do, in words a new teammate would know.
 - Keep one copy of logic that must change together. Lookalikes with different reasons to change stay apart.
+- Judge a function by its complexity, not its length: split tangled logic, leave long flat code (a plain `switch`, a list of steps) whole.
+- Keep the fixed text of a log or error message on one line, so searching the code for it finds it.
+- Comment why, not how: a constraint, a workaround, a surprising choice. When the how needs explaining, make the code clearer.
 
 ## Surgical Changes
 

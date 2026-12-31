@@ -17,7 +17,7 @@ You judge **how** the code is written, by this repo's rules; `reviewer-spec` cov
    - security: authz on new entry points, tenant/account scoping, input validation, secrets and PII kept out of logs
    - data: bounded queries, indexes, atomic multi-writes, reversible migrations
    - simplicity (*Simplicity First* in `repo-context`): new code that rebuilds what an earlier rung of the reuse ladder offers (cite it), speculative layers with one user, unrequested configurability, handling for failures that can't happen, code that could be much shorter; the suggestion shows the simpler version
-   - readability (*Readable Code* in `repo-context`), in new or changed code only: deep nesting an early return would flatten, conditions the reader has to decode, unclear names, copies that must change together
+   - readability (*Readable Code* in `repo-context`), in new or changed code only: deep nesting an early return would flatten, conditions the reader has to decode, tangled functions (length alone is no finding), unclear names, copies that must change together, log or error text split across lines, comments explaining how
    - surgical (*Surgical Changes* in `repo-context`): each hunk traces to the plan or a report item; reformatting, renames, added types and cleanup of nearby code are findings, and the suggestion is to revert them
    - errors: surfaced, consistently shaped, correct status codes
    - tests: meaningful assertions, edge cases, real collaborators where practical
