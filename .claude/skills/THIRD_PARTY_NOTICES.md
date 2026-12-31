@@ -65,3 +65,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+# Simplicity First, Surgical Changes, reproduce first
+
+The *Simplicity First* and *Surgical Changes* sections of `repo-context/SKILL.md`, and the *Reproduce first* step of `agents/implementer.md`, are adapted from
+[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) at commit `2c606141936f1eeef17fa3043a72095b4765b9c2`
+(`CLAUDE.md`, sections 2–4). Its README states the license as MIT; the repo has no separate license file or copyright line.

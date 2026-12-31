@@ -37,3 +37,24 @@ Gaps: <what nothing defines, and the default used>
 A repo convention you'd do differently stays as it is; record it as a follow-up.
 
 Done when every command in the profile came from the repo and every rule has a source.
+
+## Simplicity First
+
+**The minimum code that solves the problem.** Plan, build and review to this bar:
+
+- Every feature, option and config flag traces to an acceptance criterion, a decision in `decisions.md`, or a repo rule.
+- Code used once stays inline and concrete; an abstraction needs a second caller today, or a repo layering rule that calls for it.
+- Error handling covers failures that can actually happen.
+- When 50 lines would do the work of 200, write the 50.
+
+The test: would a senior engineer call this overcomplicated? If so, simplify.
+
+Required work is never the excess: tests for acceptance criteria, validation at trust boundaries, and the controls the security judge asked for all stay.
+
+## Surgical Changes
+
+**Every changed line traces to the task**, inside planned files too:
+
+- Edit only the lines the task needs; neighbouring code, comments, names, types and formatting stay as they are.
+- Remove the imports, variables and functions your own change orphaned. Dead code that was already there stays.
+- Report unrelated problems as follow-ups.

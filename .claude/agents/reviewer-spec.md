@@ -14,6 +14,7 @@ You judge **what** the code does against the task; `reviewer-standards` covers h
 1. **Domain rules.** Call the Skill tool for any repo skill defining domain rules or API contracts for the touched area; they define correct behaviour here.
 2. **Check:**
    - each acceptance criterion: implemented and tested, with `file:line` for both
+   - for a `fix` (`task.md` type): a test reproduces the bug, and the first implementer → verifier handoff in the run dir's `handoffs/` records it going red before the change, for the bug's own reason. A missing red run is a `should-fix` unless the handoff gives a sound reason; the suggestion names the test to run against the unfixed code
    - each decision in `decisions.md`: honoured (a contradiction is a blocker)
    - what `plan.md` §4 *Recommendation* commits to is built and what it rules out stays unbuilt; Appendix B steps done as planned or justified; Appendix D's spec (contracts, schema, migrations) matched
    - each "Example: how it works" case behaves as described in the repo-language code
